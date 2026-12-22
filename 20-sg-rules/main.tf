@@ -144,6 +144,7 @@ resource "aws_security_group_rule" "eks_node_vpc_cidr" {
   # VPC CIDR
   cidr_blocks = ["10.0.0.0/16"]
   security_group_id = local.eks_node_sg_id
+}  
 
 ## As Part of CICD ####
 resource "aws_security_group_rule" "jenkins_public" {
