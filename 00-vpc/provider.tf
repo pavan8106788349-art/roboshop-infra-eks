@@ -7,7 +7,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket  = "remotestate-aws-89s" # Replace with your unique bucket name
+    bucket  = "remote-state-aws-89s" # Replace with your unique bucket name
     key     = "terraform-eks-vpc"
     region  = "us-east-1"
     encrypt = true
