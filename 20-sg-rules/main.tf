@@ -137,3 +137,4 @@ resource "aws_security_group_rule" "eks_node_vpc_cidr" {
   security_group_id = local.eks_node_sg_id
 }
 
+
