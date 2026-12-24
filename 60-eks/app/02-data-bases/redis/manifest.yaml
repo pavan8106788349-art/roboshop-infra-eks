@@ -1,95 +1,84 @@
-apiVersion: v1
-kind: Secret
-metadata:
-  name: rabbitmq-secret
-  namespace: roboshop
-data:
-  RABBITMQ_DEFAULT_USER: cm9ib3Nob3A=
-  RABBITMQ_DEFAULT_PASS: cm9ib3Nob3AxMjM=
----
+
 apiVersion: v1
 kind: Service
 metadata:
-  name: rabbitmq-headless
+  name: redis-headless
   namespace: roboshop
   labels:
     project: roboshop
     tier: db
-    component: rabbitmq
+    component: redis
 spec:
   clusterIP: None
   selector:
-    # labels are used as selectors
     project: roboshop
     tier: db
-    component: rabbitmq
+    component: redis
   ports:
-  - protocol: TCP
-    port: 5672 # servie port
-    targetPort: 5672 # container port
+    - protocol: TCP
+      port: 6379
+      targetPort: 6379
 ---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: rabbitmq
+  name: redis
   namespace: roboshop
-  labels: 
+  labels:
     project: roboshop
     tier: db
-    component: rabbitmq
+    component: redis
 spec:
+  serviceName: redis-headless
+  replicas: 1
   selector:
     matchLabels:
       project: roboshop
       tier: db
-      component: rabbitmq
-  serviceName: "rabbitmq-headless" # we should attach headless service
-  #replicas: 3
-  replicas: 1 # by default is 1
-  # Pod definition
+      component: redis
   template:
     metadata:
       labels:
         project: roboshop
         tier: db
-        component: rabbitmq
+        component: redis
     spec:
       containers:
-      - name: rabbitmq
-        image: rabbitmq:3
-        envFrom:
-        - secretRef:
-            name: rabbitmq-secret
-        volumeMounts:
-        - name: rabbitmq
-          mountPath: /var/lib/rabbitmq
-  # PVC
+        - name: redis
+          image: redis:7
+          ports:
+            - name: redis
+              containerPort: 6379
+              protocol: TCP
+          volumeMounts:
+            - name: redis
+              mountPath: /data
   volumeClaimTemplates:
-  - metadata:
-      name: rabbitmq
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: "roboshop-ebs"
-      resources:
-        requests:
-          storage: 1Gi
+    - metadata:
+        name: redis
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: roboshop-ebs
+        resources:
+          requests:
+            storage: 1Gi
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: rabbitmq
+  name: redis
   namespace: roboshop
   labels:
     project: roboshop
     tier: db
-    component: rabbitmq
+    component: redis
 spec:
   selector:
-    # labels are used as selectors
     project: roboshop
     tier: db
-    component: rabbitmq
+    component: redis
   ports:
-  - protocol: TCP
-    port: 5672 # servie port
-    targetPort: 5672 # container port
+    - protocol: TCP
+      port: 6379
+      targetPort: 6379
